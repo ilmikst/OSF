@@ -1,0 +1,236 @@
+@{
+    ViewData["Title"] = "Fleet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Fleet";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+
+
+                <div id="grid"></div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <div class="col-lg-12">
+        <div class="row text-center">
+            <h1 class="display-4">#SemangatPagi #FullPower!</h1>
+        </div>
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            loadGrid();
+
+        });
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TFleet/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/Tfleet/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+
+                        parameterMap: function (data, operation) {
+                            if (operation != "read") {
+                                data.id_material = $("#ddl_material").val();
+                                data.id_wg = $("#ddl_wg").val();
+                            }
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "id",
+                            fields: {
+                                id : { type: "string" },
+                                unit_number : { type: "string", editable: false},
+                                id_model : { type: "number" },
+                                name : { type: "string", editable: false },
+                                id_material : { type: "number" },
+                                id_wg : { type: "number" },
+                                plan_productivity : { type: "number" },
+                                speed : { type: "number" },
+                                spotting : { type: "number" },
+                                est : { type: "number" },
+                                manuverdump : { type: "number" },
+                                jarak : { type: "number" },
+                                keterangan : { type: "string" },
+                                created_by : { type: "string" },
+                                created_date : { type: "date" },
+                                modified_by : { type: "string" },
+                                modified_date : { type: "date" },
+                                material_name : { type: "string" },
+                                wg_name : { type: "string" }
+                            }
+                        }
+                    }
+                },
+                height: 500,
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "50px", command: ["edit"]
+                    },
+                    { field: 'unit_number', title: 'Unit Number', width: "80px" },
+                    { field: 'name', title: 'Model Name', width: "80px" },
+                    { field: 'id_material', title: 'Material', width: "80px", editor: dropDownMaterial, 
+                        template: function(e){
+                            if (e.material_name == null) {
+                                return "";
+                            } else{
+                                return e.material_name;
+                            }
+                        } 
+                    },
+                    { field: 'material_name', width: "100px", hidden: true },
+                    { field: 'id_wg', title: 'WG', width: "80px", editor: dropDownWG, 
+                            template: function(e){
+                            if (e.wg_name == null) {
+                                return "";
+                            } else{
+                                return e.wg_name;
+                            }
+                        } 
+                    },
+                    { field: 'wg_name', width: "100px", hidden: true },
+                    { field: 'plan_productivity', title: 'Plan Productivity', width: "80px" },
+                    { field: 'jarak', title: 'Jarak', width: "80px" },
+                    { field: 'speed', title: 'Speed', width: "80px" },
+                    { field: 'keterangan', title: 'Keterangan', width: "80px" }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+    }
+
+
+    function dropDownMaterial(container, options){
+        $('<input id="ddl_material" required data-text-field="material_name" data-value-field="id_material" data-bind="value:' + options.field + '"/>')
+                .appendTo(container).kendoDropDownList({
+                    dataTextField: "material_name",
+                    dataValueField: "id_material",
+                    optionLabel: "Pilih...",
+                    filter: "contains",
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: $("#urlPath").val() + "/TFleet/GetDDMaterial",
+                                contentType: "application/json",
+                                type: "get",
+                                cache: false,
+                                complete: function (data) { }
+                            }
+                        },
+                        schema: {
+                            data: "data",
+                            total: "total"
+                        }
+                    },
+                    select: function (e) {
+                        var dataItem = this.dataItem(e.item.index() + 1);
+                        $("input[name='id_material']").val(dataItem.id_material);
+                        $("input[name='id_material']").change();
+                        $("input[name='material_name']").val(dataItem.material_name);
+                        $("input[name='material_name']").change();
+                    }
+                }).data("kendoDropDownList");
+    }
+
+
+
+
+    function dropDownWG(container, options){
+        $('<input id="ddl_wg" required data-text-field="name" data-value-field="id" data-bind="value:' + options.field + '"/>')
+                .appendTo(container).kendoDropDownList({
+                    dataTextField: "name",
+                    dataValueField: "id",
+                    optionLabel: "Pilih...",
+                    filter: "contains",
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: $("#urlPath").val() + "/TFleet/GetDDWG",
+                                contentType: "application/json",
+                                type: "get",
+                                cache: false,
+                                complete: function (data) { }
+                            }
+                        },
+                        schema: {
+                            data: "data",
+                            total: "total"
+                        }
+                    },
+                    select: function (e) {
+                        var dataItem = this.dataItem(e.item.index() + 1);
+                        $("input[name='id_wg']").val(dataItem.id);
+                        $("input[name='id_wg']").change();
+                        $("input[name='wg_name']").val(dataItem.name);
+                        $("input[name='wg_name']").change();
+                    }
+                }).data("kendoDropDownList");
+    }
+
+
+    </script>
+}

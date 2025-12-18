@@ -1,0 +1,327 @@
+@{
+    ViewData["Title"] = "Setting Fleet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Setting Fleet";
+
+    
+    var iBdUnit = Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.iBdUnit);
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="reporturl" name="reporturl" value="@ViewBag.reporturl" />
+
+
+<div class="row mb-3">
+    <h1 class="display-5 text-center">PAMA ABKL SAH (SELAMAT AMANAH HAPPY) !!!</h1>
+</div>
+
+
+
+
+@section CSS{
+    <style>
+        .draggable {
+            touch-action: none;
+            position: relative;
+        }
+        .dropzone {
+            padding: 10px;
+            border: 2px dashed #141414;
+        }
+        .dropzone.active {
+            background-color: #f7e544;
+        }
+    </style>
+}
+
+<div class="row">
+    <div class="col-2">
+        <div class="row">
+            <div class="card text-center bg-dark" style="width: 16rem;">
+                <div class="card-header bg-danger mt-1">
+                    <h5 class="clsStatusUnit">UNIT BREAKDOWN</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group dropzone">
+                        @foreach(var settingFleet in ViewBag.settingFleet)
+                        {
+                            @if(settingFleet.status == "BREAKDOWN")
+                            {                                
+                                <li class="draggable mb-2">
+                                    <button class="btn btn-dt font-size-18 btn-info fw-bold text-dark" value="@settingFleet.hauler" data-bs-toggle="tooltip" data-bs-placement="right">
+                                        @settingFleet.hauler |
+                                             
+                                        @foreach(var iPdtyUnit in ViewBag.iPdtyUnit)
+                                        {
+                                            @if(@settingFleet.hauler == iPdtyUnit.Unit)
+                                            {
+                                                @if(@iPdtyUnit.Pdty_Konv < 231)
+                                                {
+                                                    <span class="text-danger">@iPdtyUnit.Pdty_Konv</span>
+                                                }else{
+                                                    <span>@iPdtyUnit.Pdty_Konv</span>
+                                                }
+                                            }
+                                        }    
+                                    </button>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="card text-center bg-dark" style="width: 16rem;">
+                <div class="card-header bg-secondary mt-1">
+                    <h5 class="clsStatusUnit">UNIT STANDBY</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group dropzone">
+                        @foreach(var settingFleet in ViewBag.settingFleet)
+                        {
+                            @if(settingFleet.status == "STANDBY"){
+                                <li class="draggable mb-2">
+                                    <button class="btn btn-dt font-size-18 btn-info fw-bold text-dark" value="@settingFleet.hauler" data-bs-toggle="tooltip" data-bs-placement="right">
+                                        @settingFleet.hauler |
+                                             
+                                        @foreach(var iPdtyUnit in ViewBag.iPdtyUnit)
+                                        {
+                                            @if(@settingFleet.hauler == iPdtyUnit.Unit)
+                                            {
+                                                @if(@iPdtyUnit.Pdty_Konv < 231)
+                                                {
+                                                    <span class="text-danger">@iPdtyUnit.Pdty_Konv</span>
+                                                }else{
+                                                    <span>@iPdtyUnit.Pdty_Konv</span>
+                                                }
+                                            }
+                                        }
+                                    </button></li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-10">
+        <div class="row">
+            @foreach(var loader in ViewBag.loaders)
+            {
+                <div class="card text-dark bg-dark h-250 mx-3" style="width: 16rem;">
+                    <div class="card-header bg-info h-100 mt-1" id="unit_@loader.UnitEqNum">
+                        <h3 class="bg-warning text-center clsStatusUnit">@loader.UnitEqNum</h3>
+                        @foreach(var optimalSettingFleet in ViewBag.optimalSettingFleets){
+                            @if(optimalSettingFleet.unit_number == @loader.UnitEqNum){
+                                <p>Optimal HD : <strong>@optimalSettingFleet.optimal_jml_hd785</strong></p>
+                                <p>Plan Pdty : <strong>@optimalSettingFleet.plan_productivity</strong></p>
+                                <p>Est Pdty : <strong>@optimalSettingFleet.optimal_pdty</strong></p>
+                                <p>Est MF : <strong>@optimalSettingFleet.optimal_mf</strong></p>
+                                <p><small>Lokasi : <strong>@optimalSettingFleet.keterangan</strong></small></p>
+                            }
+                        }
+                        <hr class="border border-danger border-2 opacity-50">
+                        <p class="fw-bolder text-center">PDTY MTD</p>
+
+                    </div>
+                    <div class="card-body text-center">
+                        <ul class="list-group dropzone">
+                            @foreach(var settingFleet in ViewBag.settingFleet)
+                            {
+
+                                @if(loader.UnitEqNum == settingFleet.loader)
+                                {
+                                    <li class="draggable mb-2">
+                                        <button class="btn btn-dt font-size-18 btn-info fw-bold text-dark" value="@settingFleet.hauler" data-bs-toggle="tooltip" data-bs-placement="right">
+                                            @settingFleet.hauler |
+                                             
+                                            @foreach(var iPdtyUnit in ViewBag.iPdtyUnit)
+                                            {
+                                                @if(@settingFleet.hauler == iPdtyUnit.Unit)
+                                                {
+                                                    @if(@iPdtyUnit.Pdty_Konv < 231)
+                                                    {
+                                                        <span class="text-danger">@iPdtyUnit.Pdty_Konv</span>
+                                                    }else{
+                                                        <span>@iPdtyUnit.Pdty_Konv</span>
+                                                    }
+                                                }
+                                            }
+                                        </button>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                </div>        
+            }
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts{
+    <script src="@ViewBag.pathParent/assets/interactjs/interact.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            //Fungsi untuk unit breakdown
+            $.ajax({
+                url: $("#urlPath").val() + "/TSettingFleet/GetBreakdownUnit",
+                type: 'GET',
+                dataType: "json",
+                contentType: "application/json",
+                complete: function (res) {
+                    var result = res.responseJSON;
+                    if(result.status){
+                        $(".btn-dt").each(function() {
+                            var unit_number = $(this).val();
+                            
+                            for (var i = 0; i < result.data.length; i++) {
+                                if(unit_number == result.data[i].UNIT){
+                                    $(this).addClass('btn-danger');
+                                }else{
+                                    $(this).addClass('btn-primary');
+                                }
+                            }
+                        });
+                    }
+
+                }
+            });
+
+
+            //Fungsi untuk Get PDTY Unit
+            $.ajax({
+                url: $("#urlPath").val() + "/TSettingFleet/GetPdtyUnit",
+                type: 'GET',
+                dataType: "json",
+                contentType: "application/json",
+                complete: function (res) {
+                    var result = res.responseJSON;
+
+
+                    $(".clsStatusUnit").each(function() {
+                        var iUnit_number = $(this).text();
+
+                        result.data.forEach(function(item) {
+                            if(iUnit_number == item.Unit){
+                                if(item.ALERT == 1){
+                                    $("#unit_"+item.Unit).append("<div class='row'><div class='col-4'><span class='badge bg-dark text-dark'><i class='fa-solid fa-triangle-exclamation fa-2x text-warning'></i></span></div><div class='col-4 text-center'><p class='fs-4 fw-bolder text-danger'>"+ item.Pdty_Konv +"</p></div></div>");
+                                }else{
+                                    $("#unit_"+item.Unit).append("<div class='row'><p class='fs-4 fw-bolder text-center'>"+ item.Pdty_Konv +"</p></div>");
+                                }
+                            }
+                        })
+                    });
+
+                }
+            });
+
+
+            //Fungsi Drag & Drop
+            interact('.draggable').draggable({
+                inertia: true,
+                autoScroll: true,
+                listeners: {
+                    start(event) {
+                        event.target.style.zIndex = 1000;
+                        event.target.style.position = 'absolute';
+                    },
+                    move: dragMoveListener,
+                    end(event) {
+                        event.target.style.zIndex = '';
+                        event.target.style.position = 'relative';
+                        event.target.style.transform = 'translate(0, 0)';
+                        event.target.removeAttribute('data-x');
+                        event.target.removeAttribute('data-y');
+                    }
+                }
+            });
+
+            function dragMoveListener(event) {
+                var target = event.target,
+                    x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx,
+                    y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+                target.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+                target.setAttribute('data-x', x);
+                target.setAttribute('data-y', y);
+            }
+
+            interact('.dropzone').dropzone({
+                accept: '.draggable',
+                overlap: 0.75,
+                ondragenter: function (event) {
+                    event.target.classList.add('active');
+                },
+                ondragleave: function (event) {
+                    event.target.classList.remove('active');
+                },
+                ondrop: function (event) {
+                    event.target.classList.remove('active');
+                    event.relatedTarget.style.transform = '';
+                    event.relatedTarget.removeAttribute('data-x');
+                    event.relatedTarget.removeAttribute('data-y');
+                    event.target.appendChild(event.relatedTarget);
+                
+                    var data = {
+                        'loader': event.target.closest('.card').querySelector('.clsStatusUnit').innerText,
+                        'hauler': event.relatedTarget.querySelector('button').value,
+                        'status': event.target.closest('.card').querySelector('.clsStatusUnit').innerText
+                    };
+
+                    $.ajax({
+                        url: $("#urlPath").val() + "/TSettingFleet/AjaxUpdateStatusUnit",
+                        type: 'POST',
+                        data: JSON.stringify(data),
+                        contentType: "application/json",
+                        success: function(e){
+                            if (e.status) {
+                                Swal.fire({
+                                    title: "Success!",
+                                    text: e.remarks,
+                                    icon: "success",
+                                    showConfirmButton: false,
+                                    timer: 1000
+                                });
+                            } else {
+                                Swal.fire("Error!", e.remarks, "error");
+                            }
+                        }
+                    }); 
+                },
+                ondropdeactivate: function (event) {
+                    event.target.classList.remove('active');
+                }
+            });
+
+
+
+            //////////////////TOOLTIP
+            @* var iPdtyUnit = JSON.parse('@Html.Raw(iPdtyUnit)');
+            var iBdUnit = JSON.parse('@Html.Raw(iBdUnit)');
+            
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                tooltipTriggerEl.addEventListener('mouseenter', function () {
+                    // Ambil value dari tombol
+                    const unitValue = this.value;
+
+                    const resultBd = iBdUnit.find(item => item.UNIT === unitValue);
+                    if(resultBd){
+                        this.setAttribute('title', `START BD: ${resultBd.START_BD} - ESTIMASI: ${resultBd.ESTIMASI}`);
+
+                    }else{
+                        const resultPdty = iPdtyUnit.find(item => item.Unit === unitValue);
+                        this.setAttribute('title', `Productivity: ${resultPdty.Pdty_Konv}`);
+                    }
+                });
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            }); *@
+
+        });
+
+
+    </script>
+}

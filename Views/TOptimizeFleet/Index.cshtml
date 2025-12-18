@@ -1,0 +1,535 @@
+@{
+    ViewData["Title"] = "Optimize Fleet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Optimize Fleet";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="JamKerjaShift1" name="JamKerjaShift1" value="@ViewBag.JamKerjaShift1" />
+<input type="hidden" id="JamKerjaShift2" name="JamKerjaShift2" value="@ViewBag.JamKerjaShift2" />
+<input type="hidden" id="JamKerjaShift3" name="JamKerjaShift3" value="@ViewBag.JamKerjaShift3" />
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+
+
+                <div id="grid"></div>
+
+
+                <div class="row mt-3">
+                    <div class="col-lg-3">
+                        <div class="card bg-light mb-3">
+                            <div class="card-header fw-bold">Total Suggest Unit</div>
+                            <div class="card-body bg-light">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <h5>HD-785 = @ViewBag.JmlHd</h5>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <hr>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="hd785" class="">UNIT HD785 RFU :</label>
+                                    <input type="number" name="hd785" class="form-control" id="txt_hd785" value="0"
+                                        required>
+                                </div>
+                                <div class="text-end">
+                                    <button type="button" id="btn_optimize" class="btn btn-success mb-3"><i
+                                            class="fa-solid fa-gears"></i> Optimize!</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <div class="row">
+                            <div class="col">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-header bg-light">Est. Total Produksi</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title" id="txt_totalproduksi">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="card text-bg-primary mb-3">
+                                    <div class="card-header">(Set) Est. Total Produksi</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title" id="txt_setTotalProduksi">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="col">
+                            <div class="row">
+                                <div class="card bg-primary mb-3">
+                                    <div class="card-header text-white bg-primary">Est. Total Produksi Shift 1</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title text-white" id="txt_ProduksiShift1">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="row">
+                                <div class="card bg-info mb-3">
+                                    <div class="card-header bg-info">(Set) Est. Total Produksi Shift 1</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title" id="txt_setProduksiShift1">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="row">
+                            <div class="col">
+                                <div class="card bg-warning mb-3">
+                                    <div class="card-header bg-warning">Est. Total Produksi Shift 2</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title" id="txt_ProduksiShift2">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="card bg-success mb-3">
+                                    <div class="card-header bg-success">(Set) Est. Total Produksi Shift 2</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title" id="txt_setProduksiShift2">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="row">
+                            <div class="col">
+                                <div class="card bg-dark mb-3">
+                                    <div class="card-header text-white bg-dark">Est. Total Produksi Shift 3</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title text-white" id="txt_ProduksiShift3">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="card bg-danger mb-3">
+                                    <div class="card-header text-white bg-danger">(Set) Est. Total Produksi Shift 3
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title text-white" id="txt_setProduksiShift3">......</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="row">
+
+                    <div class="offset-11 col-1">
+                        <div class="mb-3 text-end">
+                            <button type="submit" id="btn_save" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Save</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+<style>
+    .bg-red {
+        background-color:#FC7A7A;
+    }
+
+    .bg-green {
+        background-color: #CCFFE5;
+    }
+</style>
+
+
+@section Scripts{
+    <script>
+
+        let JamKerjaShift1 = parseFloat($("#JamKerjaShift1").val().replace(",", "."));
+        let JamKerjaShift2 = parseFloat($("#JamKerjaShift2").val().replace(",", "."));
+        let JamKerjaShift3 = parseFloat($("#JamKerjaShift3").val().replace(",", "."));
+        
+
+        $(document).ready(function () {
+            loadGrid();
+        });
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TOptimizeFleet/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+
+                        },
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15, //untuk membatasi dan menambahkan jumlah fleet
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "id",
+                            fields: {
+                                id: { type: "string" },
+                                id_unit: { type: "number" },
+                                unit_number: { type: "string" },
+                                id_model: { type: "number" },
+                                name: { type: "string" },
+                                id_material: { type: "number" },
+                                material_name: { type: "string" },
+                                material_percentage: { type: "number" },
+                                id_wg: { type: "number" },
+                                wg_name: { type: "string" },
+                                plan_productivity: { type: "number" },
+                                speed: { type: "number" },
+                                spotting: { type: "number" },
+                                est: { type: "number" },
+                                manuverdump: { type: "number" },
+                                jarak: { type: "number" },
+                                keterangan: { type: "string" },
+                                capacity_vessel_hd785: { type: "number" },
+                                capacity_vessel_hd465: { type: "number" },
+                                productivity_hd785: { type: "number" },
+                                loadingtime_hd785: { type: "number" },
+                                pdty_adj: { type: "number" },
+                                loading_time: { type: "number" },
+                                pdty_actual_hd785: { type: "number" },
+                                pdty_adj_hd785: { type: "number" },
+                                suggest_jml_hd785: { type: "number" },
+                                suggest_pdty: { type: "number" },
+                                suggest_mf: { type: "number" },
+                                optimal_jml_hd785: { type: "number" },
+                                optimal_pdty: { type: "number" },
+                                optimal_mf: { type: "number" }
+                            }
+                        }
+                    },
+                    aggregate: [
+                        { field: "suggest_pdty", aggregate: "sum" },
+                        { field: "suggest_jml_hd785", aggregate: "sum" },
+                        { field: "suggest_mf", aggregate: "average" }
+                    ]
+                },
+                //height: 500,
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        field: 'is_priority',
+                        title: "Priority<br/>Fleet",
+                        width: "60px",
+                        template: "<input type='checkbox' id='is_priority#=unit_number#' />",
+                        headerAttributes: { style: "text-align: center" },
+                        attributes: { style: "text-align: center" },
+                        filterable: false, sortable: false
+                    },
+                    { field: 'unit_number', title: 'Unit Number', width: "80px" },
+                    { field: 'jarak', title: 'Jarak', width: "60px" },
+                    { field: 'speed', title: 'Speed', width: "60px" },
+                    { field: 'material_name', title: 'Material', width: "60px" },
+                    { field: 'wg_name', title: 'WG', width: "40px" },
+                    { field: 'plan_productivity', title: 'Plan<br/>Productivity', width: "80px", template: "<input type='number' id='plan_productivity#=unit_number#' class='k-textbox' style='width:100%' disabled/>" },
+                    { field: 'pdty_adj', title: 'Productivity<br/>Adjust', width: "80px" },
+                    { field: 'pdty_actual_hd785', title: 'Prodty<br/>Actual HD785', width: "85px", template: "<input type='number' id='pdty_actual_hd785#=unit_number#' class='k-textbox' style='width:100%' disabled/>" },
+                    { field: 'pdty_adj_hd785', title: 'Prodty<br/>Adjust HD785', width: "85px" },
+                    { field: 'suggest_mf', title: 'MF', width: "40px", footerTemplate: "#= kendo.toString(average, '0.00') #" },
+                    { field: 'suggest_pdty', title: 'Productivity', width: "80px", footerTemplate: "#=sum#" },
+                    { field: 'suggest_jml_hd785', title: 'Jml<br/>HD', width: "50px", footerTemplate: "#=sum#", template: "<input type='number' id='suggest_jml_hd785#=unit_number#' class='k-textbox' style='width:100%' disabled/>" },
+                    { field: 'optimal_jml_hd785', title: 'Optimal<br/>HD', width: "60px", template: "<input type='number' onchange='setOptimal(\"#=unit_number#\", \"#=plan_productivity#\", \"#=pdty_actual_hd785#\", \"#=suggest_jml_hd785#\", this.value)' id='optimal_jml_hd785#=unit_number#' class='k-textbox' style='width:100%' />", footerTemplate: "<span id='sum_optimal_hd'></span>" },
+                    { field: 'optimal_pdty', title: 'Optimal<br/>Productivity', width: "80px", template: "<input type='number' id='optimal_pdty#=unit_number#' class='k-textbox' style='width:100%' disabled/>", footerTemplate: "<span id='sum_optimal_pdty'></span>" },
+                    { field: 'optimal_mf', title: 'Optimal<br/>MF', width: "60px", template: "<input type='number' id='optimal_mf#=unit_number#' class='k-textbox' style='width:100%' disabled/>", footerTemplate: "<span id='avg_optimal_mf'></span>" },
+                    { field: 'keterangan', title: 'Keterangan', width: "90px" },
+                    ],
+                    dataBinding: function () {
+                        window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                    },
+
+                    dataBound: function (e) {
+                        var grid = $("#grid").data("kendoGrid").dataSource.data().length;
+
+                        for (var i = 0; i < grid; i++) {
+                            var dataItem = $("#grid").data().kendoGrid.dataSource.data()[i];
+                            $("#plan_productivity" + dataItem.unit_number).val(dataItem.plan_productivity);
+                            $("#optimal_jml_hd785" + dataItem.unit_number).val(dataItem.optimal_jml_hd785);
+                            $("#optimal_pdty" + dataItem.unit_number).val(dataItem.optimal_pdty);
+                            $("#pdty_actual_hd785" + dataItem.unit_number).val(dataItem.pdty_actual_hd785);
+                            $("#optimal_mf" + dataItem.unit_number).val(dataItem.optimal_mf);
+                            $("#suggest_jml_hd785" + dataItem.unit_number).val(dataItem.suggest_jml_hd785);
+
+
+                        }
+                    }
+                });
+            }
+
+
+            function setOptimal(unit_number, plan_productivity, pdty_actual_hd785, suggest_jml_hd785, optimal_jml_hd785){
+                var optimalPdty = (optimal_jml_hd785 * pdty_actual_hd785).toFixed(2);
+
+                $("#optimal_pdty" + unit_number).val( Math.min(plan_productivity, optimalPdty) );
+                $("#optimal_mf" + unit_number).val( (optimalPdty / plan_productivity).toFixed(2) );
+
+                if (optimal_jml_hd785 == suggest_jml_hd785) {
+                    $("#optimal_jml_hd785" + unit_number).removeClass("bg-red");
+                    $("#optimal_jml_hd785" + unit_number).addClass("bg-green");
+                } else {
+                    $("#optimal_jml_hd785" + unit_number).removeClass("bg-green");
+                    $("#optimal_jml_hd785" + unit_number).addClass("bg-red");
+                }
+
+                calc_optimal(false);
+            }
+
+
+            function calc_optimal(is_optimized) {
+                var sum_optimal_hd = 0;
+                var sum_optimal_pdty = 0;
+                var sum_optimal_mf = 0;
+
+                var ds_grid = $("#grid").data().kendoGrid.dataSource.data();
+
+                for (var i = 0; i < ds_grid.length; i++) {
+                    var optimal_hd = $("#optimal_jml_hd785" + ds_grid[i].unit_number).val() == "" ? 0 : $("#optimal_jml_hd785" + ds_grid[i].unit_number).val();
+                    sum_optimal_hd += parseInt(optimal_hd);
+
+                    var optimal_pdty = $("#optimal_pdty" + ds_grid[i].unit_number).val() == "" ? 0 : $("#optimal_pdty" + ds_grid[i].unit_number).val();
+                    sum_optimal_pdty += parseFloat(optimal_pdty);
+
+                    var optimal_mf = $("#optimal_mf" + ds_grid[i].unit_number).val() == "" ? 0 : $("#optimal_mf" + ds_grid[i].unit_number).val();
+                    sum_optimal_mf += parseFloat(optimal_mf);
+                }
+
+                $("#sum_optimal_hd").html(sum_optimal_hd.toString());
+                $("#sum_optimal_pdty").html(sum_optimal_pdty.toFixed(2).toString());
+                $("#avg_optimal_mf").html((sum_optimal_mf/ ds_grid.length).toFixed(2).toString());
+
+
+                if (is_optimized == false){
+                    $("#txt_setTotalProduksi").html(sum_optimal_pdty.toFixed(2).toString())
+                    $("#txt_setProduksiShift1").html((sum_optimal_pdty * JamKerjaShift1).toFixed(2).toString())
+                    $("#txt_setProduksiShift2").html((sum_optimal_pdty * JamKerjaShift2).toFixed(2).toString())
+                    $("#txt_setProduksiShift3").html((sum_optimal_pdty * JamKerjaShift3).toFixed(2).toString())
+                }else{
+                    $("#txt_totalproduksi").html(sum_optimal_pdty.toFixed(2).toString())
+                    $("#txt_ProduksiShift1").html((sum_optimal_pdty * JamKerjaShift1).toFixed(2).toString())
+                    $("#txt_ProduksiShift2").html((sum_optimal_pdty * JamKerjaShift2).toFixed(2).toString())
+                    console.log(JamKerjaShift2)
+                    console.log(JamKerjaShift3)
+                    $("#txt_ProduksiShift3").html((sum_optimal_pdty * JamKerjaShift3).toFixed(2).toString())
+                }
+            }
+
+
+            $('#btn_optimize').on('click', function () {
+                var _url = $("#urlPath").val() + "/TOptimizeFleet/Optimization";
+                var _loaders = [];
+                var _planprodyloader = [];
+                let _prody785 = [];
+                let _suggestjml785 = [];
+                let _fleetpriority = [];
+
+                var data = $("#grid").data("kendoGrid").dataSource.data();
+                for (var i = 0; i < data.length; i++) {
+                    var dataItem = data[i];
+                    _loaders.push(dataItem.unit_number);
+                    _planprodyloader.push(dataItem.plan_productivity);
+                    _prody785.push(dataItem.pdty_actual_hd785);
+                    _suggestjml785.push(dataItem.suggest_jml_hd785);
+                    _fleetpriority.push($("#is_priority" + dataItem.unit_number).is(':checked'));
+                }
+
+
+                var req = {
+                    loaders: _loaders,
+                    planprodyloader: _planprodyloader,
+                    prody785: _prody785,
+                    suggestjml785: _suggestjml785,
+                    hd785rfu: $('#txt_hd785').val(),
+                    fleetpriority: _fleetpriority
+                }
+
+
+                if(parseInt(req.hd785rfu) == 0){
+                    Swal.fire("Error!", "HD RFU Tidak Boleh 0 !", "error");
+                }else{
+
+                    $.ajax({
+                    url: _url,
+                    type: 'post',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(req),
+                    complete: function (res) {
+                        var result = res.responseJSON;
+                        if (result.status) {
+                            for (var j = 0; j < result.optimized.length; j++) {
+                                var pdty_actual_hd785 = $("#pdty_actual_hd785" + result.optimized[j].loaders).val();
+                                var plan_productivity = $("#plan_productivity" + result.optimized[j].loaders).val();
+                                var suggest_jml_hd785 = $("#suggest_jml_hd785" + result.optimized[j].loaders).val();
+                                var optimalPdty = (result.optimized[j].optimalHd * pdty_actual_hd785).toFixed(2);
+
+                                $("#optimal_jml_hd785" + result.optimized[j].loaders).val(result.optimized[j].optimalHd);
+                                $("#optimal_pdty" + result.optimized[j].loaders).val( Math.min(plan_productivity, optimalPdty) );
+                                $("#optimal_mf" + result.optimized[j].loaders).val( (optimalPdty / plan_productivity).toFixed(2) );
+
+                                if (result.optimized[j].optimalHd == suggest_jml_hd785) {
+                                    $("#optimal_jml_hd785" + result.optimized[j].loaders).addClass("bg-green");
+                                } else {
+                                    $("#optimal_jml_hd785" + result.optimized[j].loaders).addClass("bg-red");
+                                }
+                            }
+                            calc_optimal(true);
+                            Swal.fire("Success!", result.remarks, "success");
+                            
+                            //$("#grid").data("kendoGrid").dataSource.read();
+                        } else {
+                            Swal.fire("Error!", result.remarks, "error");
+                        }
+                        }
+                    });
+
+                }
+
+
+            });
+
+
+
+
+
+
+            $('#btn_save').on('click', function () {
+                var req = [];
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Are You Sure?",
+                    text: "Save Settingan Fleet ?",
+                    confirmButtonText: 'OK',
+                    showCancelButton: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var _url = $("#urlPath").val() + "/TOptimizeFleet/AjaxSave";
+
+                        var data = $("#grid").data("kendoGrid").dataSource.data();
+                        for (var i = 0; i < data.length; i++) {
+                            var dataItem = data[i];
+
+                            var iCls = {                                
+                                fleet_priority: $("#is_priority" + dataItem.unit_number).is(':checked'),
+                                unit_number: dataItem.unit_number,
+                                jarak: dataItem.jarak,
+                                speed: dataItem.speed,
+                                material_name: dataItem.material_name,
+                                wg_name: dataItem.wg_name,
+                                plan_productivity: dataItem.plan_productivity,
+                                pdty_adj: dataItem.pdty_adj,
+                                pdty_actual_hd785: dataItem.pdty_actual_hd785,
+                                suggest_mf: dataItem.suggest_mf,
+                                suggest_pdty: dataItem.suggest_pdty,
+                                suggest_jml_hd785: dataItem.suggest_jml_hd785,
+                                optimal_jml_hd785: $("#optimal_jml_hd785" + dataItem.unit_number).val(),
+                                optimal_pdty: $("#optimal_pdty" + dataItem.unit_number).val(),
+                                optimal_mf: $("#optimal_mf" + dataItem.unit_number).val(),
+                                keterangan: dataItem.keterangan
+                            };
+
+                            req.push(iCls);
+                        }
+
+                        //console.log(req)
+
+
+                        $.ajax({
+                            url: _url,
+                            type: 'post',
+                            dataType: "json",
+                            contentType: "application/json",
+                            data: JSON.stringify(req),
+                            complete: function (res) {
+                                var result = res.responseJSON;
+                                if (result.status) {
+                                    show_alert("Success!", result.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", result.remarks, "error");
+                                }
+
+                            }
+                        });
+                    }
+                });
+
+
+            });
+
+
+            function show_alert(title, text, icon) {
+                Swal.fire({
+                    icon: icon,
+                    title: title,
+                    text: text,
+                    confirmButtonText: 'OK',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location = $("#urlPath").val() + "/RptOptimalFleet";
+                    }
+                });
+            }
+
+        </script>
+}
+
+

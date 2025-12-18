@@ -1,0 +1,290 @@
+@{
+    ViewData["Title"] = "Unit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Unit";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+
+
+                <div id="grid"></div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+<script id="lblbtnAdd" type="text/x-kendo-tmpl">
+    <button id="btnAdd" class="k-button" onclick="ShowPopUpAdd()"><i class="fa fa-plus"></i>&nbsp;&nbsp;Add New Record</button>
+</script>
+<script id="tmpl_status" type="text/x-kendo-tmpl">
+    # if(is_ready == 1) {
+    # <span class="badge rounded-pill bg-success">RFU</span> #
+    } else {
+    # <span class="badge rounded-pill bg-warning">Breakdown / Service</span> #
+    } #
+</script>
+
+
+
+@section Scripts{
+        <script>
+            $(document).ready(function () {
+                loadGrid();
+
+            });
+
+            function loadGrid() {
+                $("#grid").empty();
+                var existingGrid = $('#grid').data('kendoGrid');
+                if (existingGrid) {
+                    existingGrid.destroy();
+                }
+
+                grid = $("#grid").kendoGrid({
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: $("#urlPath").val() + "/MUnit/AjaxRead",
+                                contentType: "application/json",
+                                type: "POST",
+
+                            },
+                            create: {
+                                url: $("#urlPath").val() + "/MUnit/AjaxInsert",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            update: {
+                                url: $("#urlPath").val() + "/MUnit/AjaxUpdate",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: $("#urlPath").val() + "/MUnit/AjaxDelete",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+
+                            parameterMap: function (data, operation) {
+                                return kendo.stringify(data)
+                            }
+                        },
+                        pageSize: 15,
+                        serverPaging: true,
+                        serverFiltering: true,
+                        serverSorting: true,
+                        schema: {
+                            data: "Data",
+                            total: "Total",
+                            model: {
+                                id: "id",
+                                fields: {
+                                    id: { type: "number" },
+                                    unit_number: { type: "string" },
+                                    is_ready: { type: "number", editable: false },
+                                    id_model: { type: "number" },
+                                    capacity_bucket: { type: "number" },
+                                    capacity_vessel: { type: "number" },
+                                    category: { type: "string" },
+                                    is_delete: { type: "number" },
+                                    name: { type: "string" }
+                                }
+                            }
+                        }
+                    },
+                    height: 500,
+                    filterable: true,
+                    sortable: true,
+                    pageable: true,
+                    resizable: true,
+                    editable: "inline",
+                    pageable: {
+                        refresh: true,
+                        buttonCount: 10,
+                        input: true,
+                        pageSizes: [10, 20, 50, 100, 1000, 100000],
+                        info: true,
+                        messages: {
+                        }
+                    },
+                    toolbar: ["create"],
+                    columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "120px", command: ["edit", "destroy",
+                            { click: SetBreakdown, text: 'Set Service', iconClass: "fas fa-exclamation-triangle" },
+                            { click: SetRfu, text: 'Set RFU', iconClass: "fa fa-check" }
+                        ]
+                    },
+                    { field: 'unit_number', title: 'Unit Number', width: "80px" },
+                    { field: 'id_model', title: 'Model', width: "80px", editor: dropdownUnitModel, template: "#=name#" },
+                    { field: 'name', width: "100px", hidden: true },
+                    { field: 'category', title: 'Category', width: "80px", editor: editor_readonly },
+                    { field: 'is_ready', title: 'Status', width: "80px", template: $('#tmpl_status').html() }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                    for (var i = 0; i < ds.length; i++) {
+                        var currentUid = ds[i].uid;
+                        var currentRow = grid.find("tr[data-uid='" + currentUid + "']");
+
+                        if (ds[i].is_ready == 1) {
+                            $(currentRow).find('.k-grid-SetService').show();
+                            $(currentRow).find('.k-grid-SetRFU').hide();
+                        } else {
+                            $(currentRow).find('.k-grid-SetService').hide();
+                            $(currentRow).find('.k-grid-SetRFU').show();
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+            function SetBreakdown(e) {
+                act = "edit";
+                e.preventDefault();
+                var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+                var _url = $("#urlPath").val() + "/MUnit/AjaxSetService";
+
+                var req = {
+                    id: dataItem.id,
+                }
+
+                $.ajax({
+                    url: _url,
+                    type: 'post',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(req),
+                    complete: function (res) {
+                        var result = res.responseJSON;
+                        if (result.status) {
+                            Swal.fire("Success!", result.remarks, "success");
+                            $("#grid").data("kendoGrid").dataSource.read();
+                        } else {
+                            Swal.fire("Error!", result.remarks, "error");
+                        }
+                    }
+                });
+            }
+
+
+            function SetRfu(e) {
+                e.preventDefault();
+                var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+                var _url = $("#urlPath").val() + "/MUnit/AjaxSetRfu";
+
+                var req = {
+                    id: dataItem.id,
+                }
+
+                $.ajax({
+                    url: _url,
+                    type: 'post',
+                    dataType: "json",
+                    contentType: "application/json",
+                    data: JSON.stringify(req),
+                    complete: function (res) {
+                        var result = res.responseJSON;
+                        if (result.status) {
+                            Swal.fire("Success!", result.remarks, "success");
+                            $("#grid").data("kendoGrid").dataSource.read();
+                        } else {
+                            Swal.fire("Error!", result.remarks, "error");
+                        }
+                    }
+                });
+            }
+
+
+            function dropdownUnitModel(container, options) {
+
+                $('<input required data-text-field="name" data-value-field="id" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container).kendoDropDownList({
+                        dataTextField: "name",
+                        dataValueField: "id",
+                        optionLabel: "Pilih...",
+                        filter: "contains",
+                        dataSource: {
+                            type: "json",
+                            transport: {
+                                read: {
+                                    url: $("#urlPath").val() + "/MUnit/GetDDUnitModel",
+                                    contentType: "application/json",
+                                    type: "get",
+                                    cache: false,
+                                    complete: function (data) { }
+                                }
+                            },
+                            schema: {
+                                data: "data",
+                                total: "total"
+                            }
+                        },
+                        select: function (e) {
+                            var dataItem = this.dataItem(e.item.index() + 1);
+                            $("input[name='id_model']").val(dataItem.id);
+                            $("input[name='id_model']").change();
+                            $("input[name='name']").val(dataItem.name);
+                            $("input[name='name']").change();
+                            $("input[name='category']").val(dataItem.category);
+                            $("input[name='category']").change();
+                        }
+                    }).data("kendoDropDownList");
+
+            }
+
+
+            function editor_readonly(container, options) {
+                var input = $("<input name='" + options.field + "' readonly data-bind='value:" + options.field + "' class='k-input k-textbox'/>");
+                input.appendTo(container);
+            }
+
+        </script>
+}
+
+

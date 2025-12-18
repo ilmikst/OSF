@@ -1,0 +1,164 @@
+@{
+    ViewData["Title"] = "Material";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Material";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+
+
+                <div id="grid"></div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+<script id="lblbtnAdd" type="text/x-kendo-tmpl">
+    <button id="btnAdd" class="k-button" onclick="ShowPopUpAdd()"><i class="fa fa-plus"></i>&nbsp;&nbsp;Add New Record</button>
+</script>
+
+
+@section Scripts{
+        <script>
+            $(document).ready(function () {
+                loadGrid();
+
+            });
+
+            function loadGrid() {
+                $("#grid").empty();
+                var existingGrid = $('#grid').data('kendoGrid');
+                if (existingGrid) {
+                    existingGrid.destroy();
+                }
+
+                grid = $("#grid").kendoGrid({
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: $("#urlPath").val() + "/MMaterial/AjaxRead",
+                                contentType: "application/json",
+                                type: "POST",
+
+                            },
+                             create: {
+                                url: $("#urlPath").val() + "/MMaterial/AjaxInsert",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            
+                            update: {
+                                url: $("#urlPath").val() + "/MMaterial/AjaxUpdate",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            },
+                            destroy: {
+                                url: $("#urlPath").val() + "/MMaterial/AjaxDelete",
+                                contentType: "application/json",
+                                type: "POST",
+                                complete: function (e) {
+                                    if (e.responseJSON.status) {
+                                        Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                    } else {
+                                        Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                    }
+                                    $("#grid").data("kendoGrid").dataSource.read();
+                                }
+                            }, 
+
+                            parameterMap: function (data, operation) {
+                                return kendo.stringify(data)
+                            }
+                        },
+                        pageSize: 15,
+                        serverPaging: true,
+                        serverFiltering: true,
+                        serverSorting: true,
+                        schema: {
+                            data: "Data",
+                            total: "Total",
+                            model: {
+                                id: "id_material",
+                                fields: {
+                                    id_material: { type: "number" },
+                                    material_name: { type: "string" },
+                                    percentage: { type: "number" },
+                                    created_by: { type: "string" },
+                                    created_date: { type: "date" },
+                                    modified_by: { type: "string" },
+                                    modified_date: { type: "date" },
+                                    is_delete: { type: "number" }
+                                }
+                            }
+                        }
+                    },
+                    height: 500,
+                    filterable: true,
+                    sortable: true,
+                    pageable: true,
+                    resizable: true,
+                    editable: "inline",
+                    pageable: {
+                        refresh: true,
+                        buttonCount: 10,
+                        input: true,
+                        pageSizes: [10, 20, 50, 100, 1000, 100000],
+                        info: true,
+                        messages: {
+                        }
+                    },
+                    toolbar: ["create"],
+                    columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "120px", command: ["destroy", "edit"]
+                    },
+                    { field: 'material_name', title: 'Material Name', width: "80px" },
+                    { field: 'percentage', title: 'Percentage', width: "80px" }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                    
+                }
+            });
+        }
+
+
+
+            
+        </script>
+}
+
+

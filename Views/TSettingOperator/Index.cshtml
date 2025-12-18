@@ -1,0 +1,254 @@
+@{
+    ViewData["Title"] = "Setting Operator";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Setting Operator";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+<input type="hidden" id="reportFtwOpa" name="reportFtwOpa" value="@ViewBag.reportFtwOpa" />
+
+
+<div class="row mb-2">
+    <div class="col-6">
+        <div class="text-end">
+            <a href="@ViewBag.pathParent/TSettingOperator/CheckSettingOperator" class="btn btn-info text-dark"><i class="fa-solid fa-people-group"></i> Check Settingan Operator</a>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-2">
+                        <label for="shift">SHIFT :</label>
+                        <select name="" id="shift" class="form-select">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    <div class="col-2">
+                        <label for="tanggal" class="form-label">TANGGAL :</label>
+                        <input type="date" class="form-control" name="tanggal" id="tanggal">
+                    </div>
+                </div>
+
+                <div id="grid"></div>
+
+                <div class="row mt-4">
+                    <div class="col text-end">
+                        <button type="button" id="btnSubmit" class="btn btn-primary"><i class="fa-solid fa-sd-card"></i> Submit</button>
+                    </div>
+                </div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <div class="col-6">
+        <div class="card">
+            <div class="card-body">
+
+                <iframe id="reportFrame" style="width: 100%; height:750px"></iframe>
+            </div>
+        </div>
+    </div>
+    <div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TSettingOperator/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST"
+                        },
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 50,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "UnitEqNum",
+                            fields: {
+                                UnitEqNum: { type: "string", editable: false },
+                                UnitEgi: { type: "string", editable: false },
+                                UnitEqClass: { type: "string" },
+                                unitstatus: { type: "string" },
+                                operator: { type: "string"}
+                            }
+                        }
+                    }
+                },
+                height: 800,
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    { field: 'UnitEqNum', title: 'Unit Number', width: "80px" },
+                    { field: 'UnitEgi', title: 'EGI', width: "80px" },
+                    { field: 'operator', title: 'Operator', width: "80px", template: "<input type='text' id='operator#=UnitEqNum#' style='width:100%' />" }
+                ],
+                dataBound: function (e) {
+                    var grid = $('#grid').data("kendoGrid").dataSource.data();
+                    for(var i = 0; i < grid.length; i++){
+                        var dataItem = grid[i];
+                        $("#operator" + dataItem.UnitEqNum).kendoDropDownList({
+                            dataTextField: "NAME",
+                            dataValueField: "NRP",
+                            filter: "contains",
+                            optionLabel: "Select Operator",
+                            dataSource: {
+                                type: "json",
+                                transport: {
+                                    read: {
+                                        url: $("#urlPath").val() + "/TSettingOperator/GetDDOperator",
+                                        contentType: "application/json",
+                                        type: "get",
+                                        cache: false,
+                                        complete: function (data) { }
+                                    }
+                                },
+                                schema: {
+                                    data: "data",
+                                    total: "total"
+                                }
+                            },
+                            select: function (e) {
+                                var dataItem = this.dataItem(e.item.index());
+                            }
+                        }).data("kendoDropDownList");
+                    }
+                },
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+            
+
+
+        });
+
+
+
+        $("#btnSubmit").on("click", function(){
+            Swal.fire({
+                icon: "warning",
+                title: "Are You Sure?",
+                text: "Input Settingan Operator",
+                confirmButtonText: 'OK',
+                showCancelButton: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var data = [];
+                    var grid = $('#grid').data("kendoGrid").dataSource.data();
+
+                    for(var i = 0; i < grid.length; i++){
+                        var dataItem = grid[i];
+                        if($("#operator" + dataItem.UnitEqNum).data("kendoDropDownList").value() != ''){
+                            var iClsData = {
+                                unit_number: dataItem.UnitEqNum,
+                                operator_name: $("#operator" + dataItem.UnitEqNum).data("kendoDropDownList").value(),
+                                shift: $("#shift").val(),
+                                tanggal: $("#tanggal").val()
+                            }
+                            data.push(iClsData);
+                        }
+                    }
+
+                    $.ajax({
+                        url: $("#urlPath").val() + "/TSettingOperator/AjaxInsert",
+                        type: 'post',
+                        dataType: "json",
+                        contentType: "application/json",
+                        data: JSON.stringify(data),
+                        complete: function (res) {
+                            var result = res.responseJSON;
+                            if (result.status) {
+                                Swal.fire("Success!", result.remarks, "success");
+                            } else {
+                                Swal.fire("Error!", result.remarks, "error");
+                            }
+
+                        }
+                    });
+
+                }
+            });
+
+            
+        })
+
+        
+
+        var reportUrl = $("#reportFtwOpa").val();
+        var urlReport = reportUrl + "FTW_3_SHIFT_OPA_FATIGUE_SH3rev3&rs:Command=Render&rc:Parameters=true";
+        $("#reportFrame").attr("src", urlReport);
+
+
+    </script>
+    
+    <script>
+        function formatDate(date) {
+            const d = new Date(date);
+            let month = '' + (d.getMonth() + 1);
+            let day = '' + d.getDate();
+            const year = d.getFullYear();
+
+            if (month.length < 2) month = '0' + month;
+            if (day.length < 2) day = '0' + day;
+
+            return [year, month, day].join('-');
+        }
+
+        // Mendapatkan tanggal hari ini
+        const today = new Date();
+        //
+
+        // Mendapatkan tanggal 3 hari yang lalu
+        const min = new Date();
+        min.setDate(today.getDate() - 1);
+
+        // Memformat tanggal ke format YYYY-MM-DD
+        const minStr = formatDate(min);
+
+        var day = String(today.getDate()).padStart(2, '0');
+        var month = String(today.getMonth() + 1).padStart(2, '0'); // Januari adalah 0!
+        var year = today.getFullYear();
+
+        var todayFormatted = year + '-' + month + '-' + day;
+        $('#tanggal').val(todayFormatted);
+
+        // Mengatur atribut min dan max pada input tanggal
+        const dateInput = document.getElementById('tanggal');
+        dateInput.min = minStr;
+    </script>
+}

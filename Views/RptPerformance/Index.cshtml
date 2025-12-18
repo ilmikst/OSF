@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Report Performance";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Report Performance";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="reporturl" name="reporturl" value="@ViewBag.reporturl" />
+
+
+<div class="row mt-5">
+    <div class="card">
+        <div class="card-body">
+            <div class="row text-center">
+                <p class="h3">Report</p>
+            </div>
+            <iframe id="reportFrame" style="width: 100%; height:750px"></iframe>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script>
+
+        var reportUrl = $("#reporturl").val();
+        var urlReport = reportUrl + "RDL_OSF&rs:Command=Render&rc:Parameters=true";
+        $("#reportFrame").attr("src", urlReport);
+
+    </script>
+
+}

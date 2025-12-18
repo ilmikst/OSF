@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Set Fleet Detail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Set Fleet Detail";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="created_date" name="created_date" value="@ViewBag.created_date" />
+<input type="hidden" id="created_by" name="created_by" value="@ViewBag.created_by" />
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="fs-4 text-start">Created By : @ViewBag.created_by</div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="fs-4 text-end">Created Date : @ViewBag.created_date</div>
+                    </div>
+                </div>
+                <div id="grid"></div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        let created_date = $("#created_date").val();
+
+
+        $(document).ready(function () {
+            loadGrid();
+
+        });
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TActualFleet/AjaxReadDetail?s_created_date=" + created_date,
+                            contentType: "application/json",
+                            type: "POST",
+
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/TActualFleet/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "id",
+                            fields: {
+                                id: { type: "string", editable: false },
+                                fleet_priority: { type: "boolean", editable: false },
+                                unit_number: { type: "string", editable: false },
+                                jarak: { type: "number", editable: false },
+                                speed: { type: "number", editable: false },
+                                material_name: { type: "string", editable: false },
+                                wg_name: { type: "string", editable: false },
+                                plan_productivity: { type: "number", editable: false },
+                                pdty_adj: { type: "number", editable: false },
+                                pdty_actual_hd785: { type: "number", editable: false },
+                                suggest_mf: { type: "number", editable: false },
+                                suggest_pdty: { type: "number", editable: false },
+                                suggest_jml_hd785: { type: "number", editable: false },
+                                optimal_jml_hd785: { type: "number", editable: false },
+                                optimal_pdty: { type: "number", editable: false },
+                                optimal_mf: { type: "number", editable: false },
+                                actual_hd: { type: "number" },
+                                created_by: { type: "string", editable: false },
+                                created_date: { type: "date", editable: false },
+                                modified_by: { type: "string", editable: false },
+                                modified_date: { type: "date", editable: false },
+                                is_delete: { type: "number", editable: false },
+                                keterangan: { type: "string", editable: false }
+                            }
+                        }
+                    }
+                },
+                @* height: 500, *@
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "120px", command: ["edit"]
+                    },
+                    { field: 'unit_number', title: 'Unit<br/>Number', width: "50px" },
+                    { field: 'material_name', title: 'Material', width: "50px" },
+                    { field: 'wg_name', title: 'Working<br/>Geometry', width: "50px" },
+                    { field: 'jarak', title: 'Jarak', width: "50px" },
+                    { field: 'speed', title: 'Speed', width: "50px" },
+                    { field: 'plan_productivity', title: 'Plan Productivity', width: "80px" },
+                    { field: 'actual_hd', title: 'Actual HD', width: "55px" },
+                    { field: 'optimal_jml_hd785', title: 'Optimal<br/>Hd785', width: "55px" },
+                    { field: 'optimal_pdty', title: 'Productivity', width: "50px" },
+                    { field: 'optimal_mf', title: 'MF', width: "30px" },
+                    { field: 'keterangan', title: 'Keterangan', width: "90px" }
+
+                ],
+            dataBinding: function () {
+                window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+            }
+        });
+    }
+    
+    </script>
+}

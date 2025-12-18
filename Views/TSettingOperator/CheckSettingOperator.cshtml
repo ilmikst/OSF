@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Setting Operator";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Check Setting Operator";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+<input type="hidden" id="reportFtwOpa" name="reportFtwOpa" value="@ViewBag.reportFtwOpa" />
+
+
+<div class="row mb-3">
+    <div class="col-6">
+        <div class="text-start">
+            <a href="@ViewBag.pathParent/TSettingOperator" class="btn btn-sm btn-warning text-dark"><i class="fa-solid fa-backward"></i> Back</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-6">
+        <div class="card">
+            <div class="card-body">
+                <div id="grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts{
+    <script>
+
+
+        $(document).ready(function () {
+            
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TSettingOperator/AjaxReadCheckSettingOperator",
+                            contentType: "application/json",
+                            type: "POST"
+                        },
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 50,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "tanggal",
+                            fields: {
+                                tanggal: { type: "date", editable: false },
+                                shift: { type: "string", editable: false },
+                            }
+                        }
+                    }
+                },
+                height: 800,
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "10px"
+                    },
+                    {
+                        title: 'Action', width: "22px", command: [{ click: View, text: 'View', iconClass: "fas fa-eye" }],
+                    },
+                    { field: 'tanggal', title: 'Tanggal', width: "80px", format : "{0:yyyy-MM-dd}" },
+                    { field: 'shift', title: 'Shift', width: "80px" }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+
+
+
+            function View(e){
+                e.preventDefault();
+                var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+                window.location = $("#urlPath").val() + "/TActualFleet/View?created_date=" + dataItem.created_date_str + "&created_by=" + dataItem.created_by_name;
+
+            }
+            
+
+
+        });
+
+
+    </script>
+}

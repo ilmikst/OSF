@@ -1,0 +1,462 @@
+@{
+    ViewData["Title"] = "Report Optimal Fleet"; Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Report Optimal Fleet";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input
+  type="hidden"
+  id="created_date"
+  name="created_date"
+  value="@ViewBag.created_date"
+/>
+<input type="hidden" id="created_by" name="created_by" value="@ViewBag.created_by" />
+
+<label class="pls_wait" style="display:none;">
+    <span class="fa fa-circle-notch fa-spin spasi-kanan"></span>Please wait...
+</label>
+
+<div class="row">
+  <div class="col-lg-12">
+    <div class="card">
+      <div class="card-body">
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="fs-4 text-start">Created By : @ViewBag.created_by</div>
+            </div>
+            <div class="col-lg-6">
+                <div class="fs-4 text-end">Created Date : @ViewBag.created_date</div>
+            </div>
+        </div>
+
+        <div id="grid"></div>
+
+        <div class="row mt-4 mb-1">
+          <label class="col-md-1 col-form-label">Tanggal</label>
+          <div class="col-md-2">
+            <input type="text" style="width: 100%" id="dp_tanggal" />
+          </div>
+          <label class="col-md-1 col-form-label">Stage</label>
+          <div class="col-md-2">
+            <input type="text" style="width: 100%" id="ddl_stage" />
+          </div>
+          <div class="col-md-2">
+            <button type="button" id="btn_view" class="btn btn-primary w-sm">
+              View
+            </button>
+          </div>
+        </div>
+          <div id="gridPlanActual"></div>
+        
+      </div>
+      <!-- end card body -->
+    </div>
+    <!-- end card -->
+  </div>
+  <!-- end col -->
+</div>
+<!-- end row -->
+
+
+
+<script id="tmplt_actual_speed" type="text/x-kendo-tmpl">
+    # if(aktual_speed < speed) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+<script id="tmplt_aktual_prodty" type="text/x-kendo-tmpl">
+    # if(aktual_prodty < plan_productivity) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+<script id="tmplt_aktual_est" type="text/x-kendo-tmpl">
+    # if(aktual_est > 1.5) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+<script id="tmplt_aktual_jmldt_ewacs" type="text/x-kendo-tmpl">
+    # if(aktual_jmldt_ewacs > optimal_jml_hd785 || aktual_jmldt_ewacs < optimal_jml_hd785) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+<script id="tmplt_aktual_jmldt_vhms" type="text/x-kendo-tmpl">
+    # if(aktual_jmldt_vhms > optimal_jml_hd785 || aktual_jmldt_vhms < optimal_jml_hd785) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+<script id="tmplt_actual_hd" type="text/x-kendo-tmpl">
+    # if(actual_hd > optimal_jml_hd785 || actual_hd < optimal_jml_hd785) {
+        # red #
+    }else{
+        # blue #
+    } #
+</script>
+
+<style>
+
+    .red {
+        color: #ff3838;
+        font-weight: bold;
+    }
+
+    .blue {
+        color: blue;
+        font-weight: bold;
+    }
+
+
+</style>
+
+@section Scripts{
+    <script>
+          let created_date = $("#created_date").val();
+          var max_date;
+          var max_date;
+
+            $('#btn_view').on('click', function(){
+                loadGridPlanActual();
+                $(".pls_wait").show();
+            });
+
+
+
+          $(document).ready(function () {
+                var date = new Date(created_date);
+                max_date = date.setDate(date.getDate() + 1);
+                min_date = date.setDate(date.getDate() - 2); 
+
+
+                loadGrid();
+                loadDropdown();
+                
+                $("#dp_tanggal").data("kendoDatePicker").min(new Date(min_date));
+                $("#dp_tanggal").data("kendoDatePicker").max(new Date(max_date));
+
+
+          });
+
+          function loadGrid() {
+              $("#grid").empty();
+              var existingGrid = $('#grid').data('kendoGrid');
+              if (existingGrid) {
+                  existingGrid.destroy();
+              }
+
+              grid = $("#grid").kendoGrid({
+                  dataSource: {
+                      type: "json",
+                      transport: {
+                          read: {
+                              url: $("#urlPath").val() + "/RptOptimalFleet/AjaxReadDetail?s_created_date=" + created_date,
+                              contentType: "application/json",
+                              type: "POST",
+
+                          },
+                          parameterMap: function (data, operation) {
+                              return kendo.stringify(data)
+                          }
+                      },
+                      pageSize: 15,
+                      serverPaging: true,
+                      serverFiltering: true,
+                      serverSorting: true,
+                      schema: {
+                          data: "Data",
+                          total: "Total",
+                          model: {
+                              id: "id",
+                              fields: {
+                                  id: { type: "string" },
+                                  fleet_priority: { type: "boolean" },
+                                  unit_number: { type: "string" },
+                                  jarak: { type: "number" },
+                                  speed: { type: "number" },
+                                  material_name: { type: "string" },
+                                  wg_name: { type: "string" },
+                                  plan_productivity: { type: "number" },
+                                  pdty_adj: { type: "number" },
+                                  pdty_actual_hd785: { type: "number" },
+                                  suggest_mf: { type: "number" },
+                                  suggest_pdty: { type: "number" },
+                                  suggest_jml_hd785: { type: "number" },
+                                  optimal_jml_hd785: { type: "number" },
+                                  optimal_pdty: { type: "number" },
+                                  optimal_mf: { type: "number" },
+                                  actual_hd: { type: "number" },
+                                  created_by: { type: "string" },
+                                  created_date: { type: "date" },
+                                  modified_by: { type: "string" },
+                                  modified_date: { type: "date" },
+                                  is_delete: { type: "number" },
+                                  keterangan: { type: "string" }
+                              }
+                          }
+                      }
+                  },
+                  filterable: true,
+                  sortable: true,
+                  pageable: true,
+                  resizable: true,
+                  editable: "inline",
+                  pageable: {
+                      refresh: true,
+                      buttonCount: 10,
+                      input: true,
+                      pageSizes: [10, 20, 50, 100, 1000, 100000],
+                      info: true,
+                      messages: {
+                      }
+                  },
+                  columns: [
+                      {
+                          template: "#=++rowNo#", title: "No. ", width: "25px"
+                      },
+                      { field: 'unit_number', title: 'Unit<br/>Number', width: "50px" },
+                      { field: 'material_name', title: 'Material', width: "50px" },
+                      { field: 'wg_name', title: 'Working<br/>Geometry', width: "50px" },
+                      { field: 'jarak', title: 'Jarak', width: "50px" },
+                      { field: 'speed', title: 'Speed', width: "50px" },
+                      { field: 'plan_productivity', title: 'Plan Productivity Loader', width: "80px" },
+                      { field: 'pdty_actual_hd785', title: 'Plan Productivity HD785', width: "80px" },
+                      { field: 'actual_hd', title: 'Actual HD', width: "55px" },
+                      { field: 'optimal_jml_hd785', title: 'Optimal<br/>Hd785', width: "55px" },
+                      { field: 'optimal_pdty', title: 'Productivity', width: "50px" },
+                      { field: 'optimal_mf', title: 'MF', width: "30px" },
+                      { field: 'keterangan', title: 'Keterangan', width: "90px" }
+
+                  ],
+              dataBinding: function () {
+                  window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+              }
+          });
+      }
+
+
+
+      function loadGridPlanActual() {
+              $("#gridPlanActual").empty();
+              var existingGrid = $('#gridPlanActual').data('kendoGrid');
+              if (existingGrid) {
+                  existingGrid.destroy();
+              }
+
+              gridPlanActual = $("#gridPlanActual").kendoGrid({
+                  dataSource: {
+                      type: "json",
+                      transport: {
+                          read: {
+                              url: $("#urlPath").val() + "/RptOptimalFleet/AjaxPlanActual?sStrCreatedDate=" + created_date + "&sStrTanggal=" + $('#dp_tanggal').val().replaceAll("-", '') + "&sIntStage=" +  $('#ddl_stage').val(),
+                              contentType: "application/json",
+
+                              type: "POST",
+                              complete: function(e){
+                                $(".pls_wait").hide();
+                              }
+
+                          },
+                          parameterMap: function (data, operation) {
+                              return kendo.stringify(data)
+                          }
+                      },
+                      pageSize: 15,
+                      serverPaging: true,
+                      serverFiltering: true,
+                      serverSorting: true,
+                      schema: {
+                          data: "Data",
+                          total: "Total",
+                          model: {
+                              id: "id",
+                              fields: {
+                                  id: { type: "string" },
+                                    fleet_priority: { type: "boolean" },
+                                    unit_number: { type: "string" },
+                                    jarak: { type: "number" },
+                                    speed: { type: "number" },
+                                    material_name: { type: "string" },
+                                    wg_name: { type: "string" },
+                                    plan_productivity: { type: "number" },
+                                    pdty_adj: { type: "number" },
+                                    pdty_actual_hd785: { type: "number" },
+                                    suggest_mf: { type: "number" },
+                                    suggest_pdty: { type: "number" },
+                                    suggest_jml_hd785: { type: "number" },
+                                    optimal_jml_hd785: { type: "number" },
+                                    optimal_pdty: { type: "number" },
+                                    optimal_mf: { type: "number" },
+                                    actual_hd: { type: "number" },
+                                    is_delete: { type: "number" },
+                                    keterangan: { type: "string" },
+                                    created_date_str: { type: "string" },
+                                    created_by: { type: "string" },
+                                    created_date: { type: "date" },
+                                    modified_by: { type: "string" },
+                                    modified_date: { type: "date" },
+                                    aktual_jarak: { type: "number" },
+                                    aktual_speed: { type: "number" },
+                                    aktual_prodty: { type: "number" },
+                                    aktual_jmldt_ewacs: { type: "number" },
+                                    aktual_jmldt_vhms: { type: "number" },
+                                    aktual_mf: { type: "number" },
+                                    aktual_est: { type: "number" },
+                                    last_sync_vhms: { type: "date" }
+
+                              }
+                          }
+                      }
+                  },
+                  filterable: true,
+                  sortable: true,
+                  pageable: true,
+                  resizable: true,
+                  editable: "inline",
+                  pageable: {
+                      refresh: true,
+                      buttonCount: 10,
+                      input: true,
+                      pageSizes: [10, 20, 50, 100, 1000, 100000],
+                      info: true,
+                      messages: {
+                      }
+                  },
+                toolbar: ["excel"],    
+                excel: {
+                    fileName: "ResultOSFPerStage.xlsx",
+                    allPages: true,
+                    filterable: true
+                },
+                  columns: [
+                      {
+                          template: "#=++rowNo#", title: "No. ", width: "25px"
+                      },
+                      { field: 'unit_number', title: 'Unit<br/>Number', width: "50px" },
+                      { field: 'material_name', title: 'Material', width: "50px" },
+                      { field: 'wg_name', title: 'Working<br/>Geometry', width: "50px" },
+                    {
+                        title: 'Jarak', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'jarak', title: 'Plan', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false },
+                            { field: 'aktual_jarak', title: 'VHMS', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false }
+                        ]
+                    },
+                    {
+                        title: 'Speed', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'speed', title: 'Plan', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false },
+                            { field: 'aktual_speed', title: 'ACT', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false, attributes: { "class": $('#tmplt_actual_speed').html() } }
+                        ]
+                    },
+                    {
+                        title: 'Productivity<br/>Loader', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'plan_productivity', title: 'Plan', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false },
+                            { field: 'aktual_prodty', title: 'ACT', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false, attributes: { "class": $('#tmplt_aktual_prodty').html() } }
+                        ]
+                    },
+                    {
+                        title: 'Productivity<br/>Hauler', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'pdty_actual_hd785', title: 'Plan Hd785', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false }
+                        ]
+                    },
+                    {
+                        title: 'Optimal HD785', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'optimal_jml_hd785', title: 'Plan', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false },
+                            { field: 'aktual_jmldt_ewacs', title: 'EWACS', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false, attributes: { "class": $('#tmplt_aktual_jmldt_ewacs').html() } },
+                            { field: 'aktual_jmldt_vhms', title: 'VHMS', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false, attributes: { "class": $('#tmplt_aktual_jmldt_vhms').html() } }, 
+                            { field: 'actual_hd', title: 'Actual', width: "50px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false, attributes: { "class": $('#tmplt_actual_hd').html() } } 
+                        ]
+                    },
+                    {
+                        title: 'MF', headerAttributes: { style: "text-align: center" },
+                        columns: [
+                            { field: 'optimal_mf', title: 'Plan', width: "40px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false },
+                            { field: 'aktual_mf', title: 'ACT', width: "40px", headerAttributes: { style: "text-align: center" }, filterable: false, sortable: false }
+                        ]
+                    },
+                    { field: 'aktual_est', title: 'EST', width: "50px", filterable: false, sortable: false, attributes: { "class": $('#tmplt_aktual_est').html() }, headerAttributes: { style: "text-align: center" } },
+                    { field: 'keterangan', title: 'Keterangan', width: "90px", headerAttributes: { style: "text-align: center" } }
+                  ],
+              dataBinding: function () {
+                  window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+              },
+              dataBound: function (e) {
+                    e.sender.element.find(".k-grid-header").find("thead th").each(function (i, el) {
+                        $(el).find(".k-cell-inner").css("display", "inline-flex")
+                    })
+                }
+          });
+      }
+
+
+
+
+   
+
+    
+
+        function loadDropdown() {
+            var ddl_stage = $("#ddl_stage").kendoDropDownList({
+                dataTextField: "Stage_Desc",
+                dataValueField: "Stage",
+                optionLabel: "Pilih Stage...",
+                filter: "contains",
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/RptOptimalFleet/GetDDStage",
+                            contentType: "application/json",
+                            type: "get",
+                            cache: false,
+                            complete: function (data) { }
+                        }
+                    },
+                    schema: {
+                        data: "data",
+                        total: "total"
+                    }
+                },
+                select: function (e) {
+                    var dataItem = this.dataItem(e.item.index());
+                }
+            }).data("kendoDropDownList");
+
+            var dp_tanggal = $("#dp_tanggal").kendoDatePicker({
+                format: "{0:yyyy-MM-dd}",
+                value: new Date(created_date),
+            }).data("kendoDatePicker");
+
+        }
+
+
+
+
+
+      function View(e){
+          e.preventDefault();
+          var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+          window.location = $("#urlPath").val() + "/RptOptimalFleet/View?created_date=" + dataItem.created_date_str;
+
+      }
+
+
+
+    
+
+
+    </script>
+    
+} 

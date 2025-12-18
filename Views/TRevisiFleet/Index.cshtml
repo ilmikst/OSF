@@ -1,0 +1,258 @@
+﻿@{
+    ViewData["Title"] = "Revisi Fleet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Revisi Fleet";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="reporturl" name="reporturl" value="@ViewBag.reporturl" />
+
+
+<div class="row mb-3">
+    <h1 class="display-5 text-center">REVISI FLEET</h1>
+</div>
+
+
+@section CSS{
+    <style>
+        .draggable {
+            touch-action: none;
+            position: relative;
+        }
+        .dropzone {
+            padding: 10px;
+            border: 2px dashed #141414;
+        }
+        .dropzone.active {
+            background-color: #f7e544;
+        }
+    </style>
+}
+
+
+
+<div class="row">
+    <div class="col-4">
+        <div class="card">
+            <div class="card-body">
+                <form >
+                    <div class="col-4 mb-3">
+                        <label for="tanggal" class="form-label">Tanggal :</label>
+                        <input type="date" class="form-control" name="tanggal" id="tanggal">
+                    </div>
+                    <div class="col-4 mb-3">
+                        <label for="jam" class="form-label">Jam :</label>
+                        <input type="time" class="form-control" name="jam" id="jam">
+                    </div>
+                    <div class="col">
+                        <div class="text-end">
+                            <button type="button" class="btn btn-primary" id="btnUpdate"><i class="fa-solid fa-pen"></i> Update</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-1 mb-1" style="width: 13rem;">
+        <div class="card text-center bg-dark clsCard" style="width: 13rem;">
+            <div class="card-header bg-danger">
+                <h5 class="clsStatusUnit">UNIT BREAKDOWN</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group dropzone">
+                    @foreach(var iUnitBreakdown in ViewBag.unitBreakdown)
+                    {
+                        <li class="draggable mb-2"><button class="btn btn-primary" value="@iUnitBreakdown.hauler"><i class="fa-solid fa-truck-moving"></i> @iUnitBreakdown.hauler</button></li>
+                    }
+                </ul>
+            </div>
+        </div> 
+    </div>
+    <div class="col-1 mb-2" style="width: 13rem;">
+        <div class="card text-center bg-dark clsCard">
+            <div class="card-header bg-secondary">
+                <h5 class="clsStatusUnit">UNIT STANDBY</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group dropzone">
+                    @foreach(var iUnitStandby in ViewBag.unitStandby)
+                    {
+                        <li class="draggable mb-2"><button class="btn btn-primary" value="@iUnitStandby.hauler"><i class="fa-solid fa-truck-moving"></i> @iUnitStandby.hauler</button></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    @foreach(var loader in ViewBag.loaders)
+    {
+        <div class="col-1 mb-2" style="width: 13rem;">
+            <div class="card text-dark bg-dark h-100 clsCard">
+                <div class="card-header bg-info">
+                    <h3 class="bg-warning text-center clsStatusUnit">@loader.UnitEqNum</h3>
+                </div>
+                <div class="card-body text-center">
+                    <ul class="list-group dropzone">
+                        @foreach(var settingFleet in ViewBag.settingFleet)
+                        {
+                            @if(loader.UnitEqNum == settingFleet.loader)
+                            {
+                                <li class="draggable mb-2"><button class="btn btn-primary" value="@settingFleet.hauler"><i class="fa-solid fa-truck-moving"></i> @settingFleet.hauler</button></li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>        
+    }
+
+</div>
+
+
+@section Scripts{
+    <script src="@ViewBag.pathParent/assets/interactjs/interact.min.js"></script>
+    <script>
+
+        interact('.draggable').draggable({
+            inertia: true,
+            autoScroll: true,
+            listeners: {
+                start(event) {
+                    event.target.style.zIndex = 1000;
+                    event.target.style.position = 'absolute';
+                },
+                move: dragMoveListener,
+                end(event) {
+                    event.target.style.zIndex = '';
+                    event.target.style.position = 'relative';
+                    event.target.style.transform = 'translate(0, 0)';
+                    event.target.removeAttribute('data-x');
+                    event.target.removeAttribute('data-y');
+                }
+            }
+        });
+
+        function dragMoveListener(event) {
+            var target = event.target,
+                x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx,
+                y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+            target.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+            target.setAttribute('data-x', x);
+            target.setAttribute('data-y', y);
+        }
+
+        interact('.dropzone').dropzone({
+            accept: '.draggable',
+            overlap: 0.75,
+            ondragenter: function (event) {
+                event.target.classList.add('active');
+            },
+            ondragleave: function (event) {
+                event.target.classList.remove('active');
+            },
+            ondrop: function (event) {
+                event.target.classList.remove('active');
+                event.relatedTarget.style.transform = '';
+                event.relatedTarget.removeAttribute('data-x');
+                event.relatedTarget.removeAttribute('data-y');
+                event.target.appendChild(event.relatedTarget);
+
+                Swal.fire({
+                    title: "Success!",
+                    icon: "success",
+                    showConfirmButton: false,
+                    timer: 1000
+                });
+            },
+            ondropdeactivate: function (event) {
+                event.target.classList.remove('active');
+            }
+        });
+
+
+        $("#btnUpdate").on("click", function() {
+            const data = [];
+            var _tanggal = $("#tanggal").val();
+            var _jam = $("#jam").val();
+
+            Swal.fire({
+                icon: "warning",
+                title: "Are You Sure?",
+                text: "Revisi Settingan Fleet Tanggal " + `${_tanggal} ${_jam}` + " ?",
+                confirmButtonText: 'OK',
+                showCancelButton: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const cards = document.querySelectorAll('.clsCard');
+                    cards.forEach(card => {
+                        const loader = card.querySelector('.clsStatusUnit').innerText;              
+
+                        const buttons = card.querySelectorAll('button');
+                        buttons.forEach(button => {
+                            var iCls = {
+                                loader: loader,
+                                hauler: button.value,
+                                tanggal_dumping: `${_tanggal} ${_jam}`
+                            };
+
+                            data.push(iCls);
+                        });
+                    });
+
+                    $.ajax({
+                        url: $("#urlPath").val() + "/TRevisiFleet/AjaxUpdate",
+                        type: 'post',
+                        dataType: "json",
+                        contentType: "application/json",
+                        data: JSON.stringify(data),
+                        complete: function (res) {
+                            var result = res.responseJSON;
+                            if (result.status) {
+                                Swal.fire("Success!", result.remarks, "success");
+                            } else {
+                                Swal.fire("Error!", result.remarks, "error");
+                            }
+
+                        }
+                    });
+                }
+            });
+
+            
+        });
+
+    </script>
+
+    <script>
+        function formatDate(date) {
+            const d = new Date(date);
+            let month = '' + (d.getMonth() + 1);
+            let day = '' + d.getDate();
+            const year = d.getFullYear();
+
+            if (month.length < 2) month = '0' + month;
+            if (day.length < 2) day = '0' + day;
+
+            return [year, month, day].join('-');
+        }
+
+        // Mendapatkan tanggal hari ini
+        const today = new Date();
+
+        // Mendapatkan tanggal 3 hari yang lalu
+        const threeDaysAgo = new Date();
+        threeDaysAgo.setDate(today.getDate() - 3);
+
+        // Memformat tanggal ke format YYYY-MM-DD
+        const todayStr = formatDate(today);
+        const threeDaysAgoStr = formatDate(threeDaysAgo);
+
+        // Mengatur atribut min dan max pada input tanggal
+        const dateInput = document.getElementById('tanggal');
+        dateInput.min = threeDaysAgoStr;
+        dateInput.max = todayStr;
+    </script>
+}
